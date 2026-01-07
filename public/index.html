@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل حساب جديد</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* إعدادات الصفحة الأساسية */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            direction: rtl;
+        }
+        
+        /* حاوية النموذج الرئيسية */
+        .register-container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* شريط التزيين العلوي */
+        .register-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+        
+        /* رأس النموذج */
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-header .icon-container {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .form-header .icon-container i {
+            font-size: 35px;
+            color: white;
+        }
+        
+        .form-header h2 {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .form-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* مجموعات الحقول */
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            color: #555;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-right: 5px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-wrapper i {
+            position: absolute;
+            right: 15px;
+            color: #667eea;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+        
+        .input-wrapper input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Cairo', Arial, sans-serif;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.15);
+        }
+        
+        .input-wrapper input:focus + i {
+            color: #667eea;
+        }
+        
+        .input-wrapper input::placeholder {
+            color: #aaa;
+        }
+        
+        /* أيقونة العين لكلمة المرور */
+        .toggle-password {
+            position: absolute;
+            left: 15px;
+            right: auto;
+            cursor: pointer;
+            color: #aaa;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+        
+        .toggle-password:hover {
+            color: #667eea;
+        }
+        
+        .toggle-password.active {
+            color: #667eea;
+        }
+        
+        /* رسالة الخطأ */
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            padding-right: 5px;
+            display: none;
+        }
+        
+        .input-group.error .input-wrapper input {
+            border-color: #e74c3c;
+            background: #fff5f5;
+        }
+        
+        .input-group.error .error-message {
+            display: block;
+        }
+        
+        /* زر التسجيل */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Cairo', Arial, sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* تأثير التحميل على الزر */
+        .submit-btn .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .submit-btn .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .submit-btn.loading .spinner {
+            display: block;
+        }
+        
+        .submit-btn.loading .btn-text {
+            display: none;
+        }
+        
+        /* منطقة الرسائل */
+        .message-container {
+            margin-top: 20px;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .message {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .message.info {
+            background: #e7f3ff;
+            color: #004085;
+            border: 1px solid #b8daff;
+        }
+        
+        /* رابط تسجيل الدخول */
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .login-link p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 700;
+            transition: color 0.3s ease;
+        }
+        
+        .login-link a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        
+        /* تذييل الصفحة */
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .form-footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* تصميم متجاوب للجوال */
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            .register-container {
+                padding: 30px 25px;
+            }
+            
+            .form-header h2 {
+                font-size: 24px;
+            }
+            
+            .form-header .icon-container {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .form-header .icon-container i {
+                font-size: 30px;
+            }
+            
+            .input-wrapper input {
+                padding: 13px 45px 13px 15px;
+                font-size: 14px;
+            }
+            
+            .submit-btn {
+                padding: 14px;
+                font-size: 16px;
+            }
+        }
+        
+        /* تأثيرات حركية إضافية */
+        .input-group {
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+        
+        .input-group:nth-child(1) { animation-delay: 0.1s; }
+        .input-group:nth-child(2) { animation-delay: 0.2s; }
+        .input-group:nth-child(3) { animation-delay: 0.3s; }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* نجمة التزيين */
+        .decoration-star {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+        
+        .decoration-star:nth-child(1) { top: 20px; left: 20px; animation: pulse 2s infinite; }
+        .decoration-star:nth-child(2) { top: 40px; right: 30px; animation: pulse 2s infinite 0.5s; }
+        .decoration-star:nth-child(3) { bottom: 30px; left: 40px; animation: pulse 2s infinite 1s; }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.2); opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <!-- نجوم التزيين -->
+    <div class="decoration-star"></div>
+    <div class="decoration-star"></div>
+    <div class="decoration-star"></div>
+    
+    <div class="form-header">
+        <div class="icon-container">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <h2>تسجيل حساب جديد</h2>
+        <p>أنشئ حسابك الآن وانضم إلى مجتمعنا</p>
+    </div>
+
+    <form id="registerForm">
+        <!-- حقل الاسم -->
+        <div class="input-group" id="nameGroup">
+            <label for="name">الاسم الكامل</label>
+            <div class="input-wrapper">
+                <input type="text" id="name" placeholder="أدخل اسمك الكامل" required>
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="error-message">يرجى إدخال الاسم الكامل</div>
+        </div>
+
+        <!-- حقل البريد الإلكتروني -->
+        <div class="input-group" id="emailGroup">
+            <label for="email">البريد الإلكتروني</label>
+            <div class="input-wrapper">
+                <input type="email" id="email" placeholder="أدخل بريدك الإلكتروني" required>
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="error-message">يرجى إدخال بريد إلكتروني صالح</div>
+        </div>
+
+        <!-- حقل كلمة المرور -->
+        <div class="input-group" id="passwordGroup">
+            <label for="password">كلمة المرور</label>
+            <div class="input-wrapper">
+                <input type="password" id="password" placeholder="أدخل كلمة المرور" required minlength="6">
+                <i class="fas fa-lock"></i>
+                <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+            </div>
+            <div class="error-message">كلمة المرور يجب أن تكون 6 أحرف على الأقل</div>
+        </div>
+
+        <!-- زر التسجيل -->
+        <button type="submit" class="submit-btn" id="submitBtn">
+            <div class="btn-content">
+                <span class="spinner"></span>
+                <span class="btn-text">إنشاء الحساب</span>
+            </div>
+        </button>
+
+        <!-- منطقة الرسائل -->
+        <div class="message-container" id="messageContainer"></div>
+
+        <!-- رابط تسجيل الدخول -->
+        <div class="login-link">
+            <p>هل لديك حساب بالفعل؟ <a href="#">سجل الدخول الآن</a></div>
+    </form>
+
+    p>
+        </<div class="form-footer">
+        بالتسجيل، أنت توافق على <a href="#">الشروط والأحكام</a> و<a href="#">سياسة الخصوصية</a>
+    </div>
+</div>
+
+<script>
+    // إعدادات Firebase (استبدل القيم من مشروعك)
+    const firebaseConfig = {
+  apiKey: "AIzaSyA_vo97IoWuOQl0gkAeiwkxNTUCOMzO600",
+  authDomain: "mohammedalshareef-d9102.firebaseapp.com",
+  projectId: "mohammedalshareef-d9102",
+  storageBucket: "mohammedalshareef-d9102.firebasestorage.app",
+  messagingSenderId: "604131908510",
+  appId: "1:604131908510:web:885babc42294ebda04148f"
+};
+    // تهيئة Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    // تهيئة Firestore
+    const db = firebase.firestore();
+
+    // المتغيرات DOM
+    const registerForm = document.getElementById("registerForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const messageContainer = document.getElementById("messageContainer");
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+
+    // إظهار وإخفاء كلمة المرور
+    togglePassword.addEventListener("click", function() {
+        const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+        passwordInput.setAttribute("type", type);
+        this.classList.toggle("fa-eye");
+        this.classList.toggle("fa-eye-slash");
+        this.classList.toggle("active");
+    });
+
+    // التحقق من صحة الحقول في الوقت الفعلي
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const nameGroup = document.getElementById("nameGroup");
+    const emailGroup = document.getElementById("emailGroup");
+    const passwordGroup = document.getElementById("passwordGroup");
+
+    // التحقق من الاسم
+    nameInput.addEventListener("blur", function() {
+        if (this.value.trim().length < 2) {
+            nameGroup.classList.add("error");
+        } else {
+            nameGroup.classList.remove("error");
+        }
+    });
+
+    nameInput.addEventListener("input", function() {
+        if (this.value.trim().length >= 2) {
+            nameGroup.classList.remove("error");
+        }
+    });
+
+    // التحقق من البريد الإلكتروني
+    emailInput.addEventListener("blur", function() {
+        if (!isValidEmail(this.value)) {
+            emailGroup.classList.add("error");
+        } else {
+            emailGroup.classList.remove("error");
+        }
+    });
+
+    emailInput.addEventListener("input", function() {
+        if (isValidEmail(this.value)) {
+            emailGroup.classList.remove("error");
+        }
+    });
+
+    // التحقق من كلمة المرور
+    passwordInput.addEventListener("blur", function() {
+        if (this.value.length < 6) {
+            passwordGroup.classList.add("error");
+        } else {
+            passwordGroup.classList.remove("error");
+        }
+    });
+
+    passwordInput.addEventListener("input", function() {
+        if (this.value.length >= 6) {
+            passwordGroup.classList.remove("error");
+        }
+    });
+
+    // دالة التحقق من صحة البريد الإلكتروني
+    function isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    }
+
+    // دالة عرض الرسائل
+    function showMessage(text, type) {
+        const icon = type === "success" ? "fa-check-circle" : 
+                     type === "error" ? "fa-exclamation-circle" : 
+                     "fa-info-circle";
+        
+        messageContainer.innerHTML = `
+            <div class="message ${type}">
+                <i class="fas ${icon}"></i>
+                <span>${text}</span>
+            </div>
+        `;
+
+        // إخفاء الرسالة بعد 5 ثوانٍ
+        if (type !== "info") {
+            setTimeout(() => {
+                messageContainer.innerHTML = "";
+            }, 5000);
+        }
+    }
+
+    // التعامل مع إرسال النموذج
+    registerForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        // التحقق من صحة البيانات قبل الإرسال
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        // التحقق النهائي
+        let isValid = true;
+
+        if (name.length < 2) {
+            nameGroup.classList.add("error");
+            isValid = false;
+        }
+
+        if (!isValidEmail(email)) {
+            emailGroup.classList.add("error");
+            isValid = false;
+        }
+
+        if (password.length < 6) {
+            passwordGroup.classList.add("error");
+            isValid = false;
+        }
+
+        if (!isValid) {
+            showMessage("يرجى ملء جميع الحقول بشكل صحيح", "error");
+            return;
+        }
+
+        // تفعيل حالة التحميل
+        submitBtn.classList.add("loading");
+        submitBtn.disabled = true;
+
+        // حفظ البيانات في Firestore
+        db.collection("users").add({
+            name: name,
+            email: email,
+            password: password,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        })
+        .then(() => {
+            showMessage("تم إنشاء الحساب بنجاح! مرحباً بك معنا", "success");
+            registerForm.reset();
+            
+            // إعادة تعيين حالة الزر
+            submitBtn.classList.remove("loading");
+            submitBtn.disabled = false;
+        })
+        .catch((error) => {
+            showMessage("حدث خطأ: " + error.message, "error");
+            submitBtn.classList.remove("loading");
+            submitBtn.disabled = false;
+        });
+    });
+</script>
+
+</body>
+</html>
